@@ -55,3 +55,5 @@ Only what is online. The app and the source of these pages are developed in a pr
 Made by **[Diego Jimenez Tamame](https://github.com/DiegoJimenezTamame)**. Card data and pictures: [Scryfall](https://scryfall.com). Postcodes: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Shops and events: Wizards' Store & Event Locator.
 
 <sub>Ouphe Collector is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</sub>
+
+`data/` holds packed card prices, combos and news for the app. A workflow copies them there four times a day.

@@ -1,0 +1,36 @@
+# Puts the price, combo and news files of the app next to the website, so that they come from GitHub's network.
+# The app falls back to the server they come from when they are missing here.
+name: Data for the app
+on:
+  schedule:
+    - cron: '25 5,12,17,23 * * *'
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/data.yml']
+permissions: {contents: write}
+concurrency: data
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          from=https://oatkzsvlzowycohjohik.supabase.co/storage/v1/object/public/prices
+          to="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          for try in 1 2 3; do
+            rm -rf site && git clone -q --depth 1 -b gh-pages "$to" site && cd site
+            was=$(git rev-parse HEAD); mkdir -p data
+            for name in month cards combos news; do
+              curl -sS --fail --retry 3 --etag-save new.tag --etag-compare "data/$name.tag" -o new.bin "$from/$name.bin" || exit 1
+              if [ -s new.bin ] && [ "$(stat -c %s new.bin)" -gt 1000 ]; then mv new.bin "data/$name.bin"; mv new.tag "data/$name.tag"; echo "new: $name"; fi
+              rm -f new.bin new.tag
+            done
+            [ -z "$(git status --porcelain)" ] && { echo "nothing new"; exit 0; }
+            # One commit for everything, so that old files don't pile up.
+            git checkout -q --orphan next && git add -A
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Website, with data of $(date -u +'%F %H:%M')"
+            git push -q --force-with-lease="gh-pages:$was" origin next:gh-pages && exit 0
+            cd .. ; sleep 10   # the website was published in the meantime
+          done
+          exit 1
