@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>A deck for Ouphe Collector</title>
+<meta property="og:title" content="A deck for Ouphe Collector"><meta property="og:description" content="See the list, or open it as a deck in the app."><meta property="og:image" content="https://diegojimeneztamame.github.io/OupheCollector/icon.png">
+<meta name="theme-color" content="#0E6A63">
+<link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:Cinzel;src:url(cinzel.woff2);font-weight:700}@font-face{font-family:Inter;src:url(inter.woff2)}
+*{box-sizing:border-box;margin:0}body{background:#231C2C;color:#F0E6CF;font:17px/1.5 Inter,system-ui,sans-serif}
+header{background:#0E6A63;padding:24px 0 62px;clip-path:polygon(0 0,100% 0,100% calc(100% - 30px),0 100%)}.in{width:min(100% - 40px,560px);margin:auto;position:relative}
+header img{position:absolute;right:0;bottom:-30px;width:104px}h1{font:700 clamp(24px,7vw,38px)/1.12 Cinzel,Georgia,serif;margin-right:116px;overflow-wrap:break-word}header p{margin-top:4px;opacity:.9}
+main{padding:22px 0 40px}.go{display:block;background:#E3A93B;color:#231C2C;text-align:center;text-decoration:none;font-size:19px;font-weight:700;padding:16px;border-radius:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.two>*{font:inherit;font-size:16px;color:inherit;background:#4A3C5B;border:0;border-radius:12px;padding:13px 8px;text-align:center;text-decoration:none;cursor:pointer}
+:focus-visible{outline:3px solid #91F8F3;outline-offset:3px}#hint{color:#BDB0CA;font-size:15px;min-height:1.5em;margin:10px 0 18px;text-align:center}
+#list p{padding:7px 0;border-bottom:1px solid #3A2F47;display:flex;gap:14px}#list b{min-width:1.6em;text-align:right}#list h2{font:700 19px Cinzel,Georgia,serif;margin:22px 0 4px}[hidden]{display:none!important}
+</style>
+<header><div class="in"><h1 id="name">Ouphe Collector</h1><p id="about"></p><img src="ouphe.png" alt=""></div></header>
+<main class="in">
+<div id="actions" hidden><a class="go" id="open"></a><div class="two"><button id="copy"></button><a id="get" href="./"></a></div><p id="hint" role="status"></p></div>
+<div id="list"></div>
+</main>
+<script>
+const T={"en":["Open in Decks","Copy the list","Copied","Get the app","This link is damaged. Ask for it again.","If nothing happens, you need the app, or a newer version of it.","cards"],"es":["Abrir en Mazos","Copiar la lista","Copiada","Consigue la app","Este enlace está dañado. Pídelo otra vez.","Si no pasa nada, te falta la app o una versión más nueva.","cartas"],"fr":["Ouvrir dans Decks","Copier la liste","Copiée","Obtenir l'appli","Ce lien est endommagé. Demandez-le à nouveau.","Si rien ne se passe, il vous faut l'appli, ou une version plus récente.","cartes"],"de":["In Decks öffnen","Liste kopieren","Kopiert","App holen","Dieser Link ist beschädigt. Lass ihn dir noch einmal schicken.","Wenn nichts passiert, brauchst du die App oder eine neuere Version.","Karten"],"it":["Apri in Mazzi","Copia la lista","Copiata","Scarica l'app","Questo link è danneggiato. Fattelo rimandare.","Se non succede nulla, ti serve l'app o una versione più recente.","carte"],"pt":["Abrir em Decks","Copiar a lista","Copiada","Baixar o app","Este link está danificado. Peça de novo.","Se nada acontecer, você precisa do app ou de uma versão mais nova.","cartas"],"ja":["デッキで開く","リストをコピー","コピーしました","アプリを入手","リンクが壊れています。もう一度送ってもらってください。","何も起こらない場合は、アプリまたは新しいバージョンが必要です。","枚"],"ko":["덱에서 열기","목록 복사","복사됨","앱 받기","링크가 손상되었습니다. 다시 받아 주세요.","아무 일도 없으면 앱이나 최신 버전이 필요합니다.","장"],"ru":["Открыть в колодах","Скопировать список","Скопировано","Скачать приложение","Ссылка повреждена. Попросите прислать её ещё раз.","Если ничего не происходит, нужно приложение или его новая версия.","карт"],"zh-Hans":["在套牌中打开","复制列表","已复制","获取应用","链接已损坏。请让对方重新发送。","如果没有反应，你需要安装应用或更新版本。","张牌"],"zh-Hant":["在套牌中開啟","複製列表","已複製","取得應用程式","連結已損壞。請對方重新傳送。","如果沒有反應，你需要安裝應用程式或更新版本。","張牌"]};
+const el=(id)=>document.getElementById(id);
+const lang=(navigator.languages||['en']).map(l=>/^zh/i.test(l)?(/hant|tw|hk|mo/i.test(l)?'zh-Hant':'zh-Hans'):l.slice(0,2)).find(l=>T[l])||'en';
+const [OPEN,COPY,COPIED,GET,BAD,HINT,CARDS]=T[lang];document.documentElement.lang=lang;
+// The list is behind the #: it never leaves this browser. Everything from it is written as plain text.
+async function read(){
+  const packed=location.hash.slice(1);
+  if(!/^1[\w-]+$/.test(packed)||packed.length>40000)throw 0;
+  const bytes=Uint8Array.from(atob(packed.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).pipeThrough(new TextDecoderStream()).getReader();
+  let json='';for(;;){const{done,value}=await reader.read();if(done)break;json+=value;if(json.length>100000)throw 0}
+  const [name,format,text]=JSON.parse(json);if(typeof text!=='string')throw 0;
+  return{packed,name:String(name||'').slice(0,100),format:String(format||'').slice(0,30),text};
+}
+const add=(parent,tag,text)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+async function show(){
+  el('list').textContent='';el('actions').hidden=true;
+  try{
+    const{packed,name,format,text}=await read();let n=0;
+    for(const raw of text.split(/\r?\n/)){const line=raw.trim();if(!line||line.startsWith('//'))continue;const m=line.match(/^(\d{1,3})x?\s+(.+)$/);
+      if(m){n+=Number(m[1]);const p=add(el('list'),'p','');add(p,'b',m[1]);add(p,'span',m[2])}else add(el('list'),'h2',line)}
+    el('name').textContent=name||'Ouphe Collector';document.title=name||document.title;el('about').textContent=[format,lang==='ja'||lang==='ko'||/^zh/.test(lang)?n+CARDS:n+' '+CARDS].filter(Boolean).join(', ');
+    el('open').textContent=OPEN;el('open').href='ouphecollector://deck/'+packed;el('open').onclick=()=>setTimeout(()=>{if(!document.hidden)el('hint').textContent=HINT},1500);
+    el('copy').textContent=COPY;el('copy').onclick=()=>navigator.clipboard.writeText(text).then(()=>{el('hint').textContent=COPIED},()=>{});
+    el('get').textContent=GET;el('actions').hidden=false;
+  }catch{add(el('list'),'p',BAD);const a=add(el('list'),'a',GET);a.href='./';a.className='go'}
+}
+addEventListener('hashchange',show);show();
+</script>
+</html>

@@ -1,0 +1,1 @@
+System.register(["./start-legacy-EpYjggYR.js","./OupheCode-legacy-B1-6mIEL.js"],function(e,t){"use strict";var s,r;return{setters:[e=>{s=e.j},e=>{r=e.O}],execute:function(){e("Q",function(e){var t=e.text,c=e.className,a=void 0===c?"":c;return s.jsx(r,{text:t,className:`rounded-xl bg-white ${a}`})})}}});

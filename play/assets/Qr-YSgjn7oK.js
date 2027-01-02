@@ -1,0 +1,1 @@
+import{j as e}from"./start-SMb1ZBoz.js";import{O as s}from"./OupheCode-C4xE3s_1.js";function a({text:r,className:o=""}){return e.jsx(s,{text:r,className:"rounded-xl bg-white ".concat(o)})}export{a as Q};
